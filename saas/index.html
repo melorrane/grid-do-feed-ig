@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planejador de Feed — MVP</title>
+<meta name="description" content="Planeje a grade do Instagram, organize capas e acompanhe aprovações.">
+<style>
+*{box-sizing:border-box}:root{color-scheme:light;--ink:#191919;--muted:#737373;--line:#e8e1da;--soft:#faf7f2;--pink:#e85d8a;--rose:#fff0f4}
+body{margin:0;background:#f6f2ee;color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.shell{max-width:1120px;margin:0 auto;padding:22px 16px 42px}
+.hero{display:flex;justify-content:space-between;gap:18px;align-items:flex-end;margin:8px 0 18px}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--pink)}
+h1{margin:5px 0 7px;font-size:clamp(30px,5vw,52px);line-height:1;letter-spacing:-.045em}
+.lead{margin:0;color:#5f5a56;max-width:620px;line-height:1.5}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12px;font-weight:750;white-space:nowrap}
+.layout{display:grid;grid-template-columns:360px 1fr;gap:18px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:0 14px 42px rgba(70,45,30,.07)}
+.panel{padding:18px}.panel h2{margin:0 0 5px;font-size:18px}.panel p{margin:0 0 15px;color:var(--muted);font-size:13px;line-height:1.45}
+.field{display:block;margin-bottom:11px;font-size:12px;font-weight:750;color:#555}
+.field input,.field textarea,.field select{display:block;width:100%;margin-top:5px;padding:10px 11px;border:1px solid #ddd6cf;border-radius:11px;background:#fff;color:var(--ink);font-size:14px;font-weight:400}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.btn{border:1px solid var(--line);border-radius:11px;background:#fff;padding:10px 12px;font-size:13px;font-weight:800}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}.btn.pink{background:var(--pink);border-color:var(--pink);color:#fff}.btn.danger{color:#b4233a}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.actions .btn{flex:1}
+.phone{max-width:520px;margin:0 auto;padding:18px 16px 22px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.handle{font-size:19px;font-weight:780;letter-spacing:-.02em}.icon-btn{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:#fff}
+.profile{display:grid;grid-template-columns:78px 1fr;gap:16px;align-items:center}
+.avatar{width:78px;height:78px;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,#f9ce34,#ee2a7b,#6228d7,#f9ce34)}
+.avatar-inner{width:100%;height:100%;border:3px solid #fff;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#ffd9e5,#fff4df);font-family:Georgia,serif;font-size:32px;font-style:italic}
+.avatar-inner img{width:100%;height:100%;object-fit:cover;display:block}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:8px}.stats b{display:block;font-size:16px}.stats span{font-size:12px;color:var(--muted)}
+.bio{margin:13px 0 16px;font-size:13.5px;line-height:1.42;white-space:pre-wrap}.bio b{display:block;font-size:14px}
+.highlights{display:flex;gap:17px;overflow-x:auto;padding:2px 1px 15px;scrollbar-width:none}.highlight{flex:0 0 auto;text-align:center;font-size:11px;color:#444}.highlight i{display:grid;place-items:center;width:54px;height:54px;margin-bottom:5px;border:1px solid #ddd6cf;border-radius:50%;font-style:normal;font-family:Georgia,serif;font-size:19px;background:var(--soft)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);margin-bottom:10px}.tab{border:0;border-top:2px solid transparent;background:#fff;padding:9px 2px 8px;color:var(--muted);font-size:12px;font-weight:750}.tab span{display:block;font-size:18px;line-height:1.15;font-weight:400}.tab.active{border-top-color:var(--ink);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}.tile{position:relative;aspect-ratio:3/4;overflow:hidden;border:0;padding:0;background:#eee;text-align:left;color:#fff}.tile img{width:100%;height:100%;object-fit:cover;display:block}.tile.selected{outline:3px solid var(--pink);outline-offset:-3px;z-index:1}
+.tile-copy{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:10px;background:linear-gradient(transparent 35%,rgba(0,0,0,.62))}.tile-copy strong{font-size:12px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.tile-copy span{margin-top:5px;font-size:10.5px;opacity:.92}
+.status-badge{position:absolute;left:7px;top:7px;z-index:2;max-width:calc(100% - 14px);padding:4px 7px;border-radius:999px;background:rgba(255,255,255,.94);color:#222;font-size:10px;font-weight:800;line-height:1.15;box-shadow:0 1px 5px rgba(0,0,0,.18)}
+.status-badge[data-status="em-revisao"],.status-badge[data-status="aguardando-aprovacao"]{background:#fff3cd;color:#664d03}.status-badge[data-status="aprovado"],.status-badge[data-status="publicado"]{background:#d1e7dd;color:#0f5132}.status-badge[data-status="ajustes-solicitados"]{background:#f8d7da;color:#842029}.status-badge[data-status="agendado"]{background:#cfe2ff;color:#084298}
+.empty{grid-column:1/-1;padding:38px 18px;text-align:center;color:var(--muted);background:var(--soft);border:1.5px dashed #d8d0c7;border-radius:16px;font-size:13px;line-height:1.5}
+.toolbar{display:flex;gap:8px;margin:2px 0 10px}.toolbar .btn{flex:1}
+.editor{display:none;margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--soft)}.editor.open{display:block}.editor h2{margin:0 0 12px;font-size:15px}
+.status-options{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}.status-option{border:1px solid var(--line);border-radius:999px;background:#fff;padding:8px 11px;font-size:12px;font-weight:750}.status-option.active{border-color:#111;background:#111;color:#fff}
+.calendar{display:none}.calendar.open{display:block}.calendar-item{display:grid;grid-template-columns:74px 1fr auto;gap:11px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}.calendar-item b{display:block}.calendar-item span{color:var(--muted);font-size:12px}.calendar-status{padding:5px 8px;border-radius:999px;background:var(--rose);font-size:11px;font-weight:800}
+.note{margin:14px 2px 0;color:var(--muted);font-size:11.5px;line-height:1.45;text-align:center}
+.toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:10px 14px;border-radius:999px;font-size:13px;transition:.22s;box-shadow:0 8px 28px rgba(0,0,0,.2);z-index:30}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column}.panel{order:2}}
+@media(max-width:430px){.shell{padding:16px 10px 34px}.phone{padding:15px 10px}.profile{grid-template-columns:68px 1fr;gap:12px}.avatar{width:68px;height:68px}.tile-copy{padding:7px}.tile-copy strong{font-size:10.5px}.calendar-item{grid-template-columns:62px 1fr}.calendar-status{grid-column:2;justify-self:start}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="hero">
+    <div>
+      <div class="eyebrow">MVP gratuito</div>
+      <h1>Planeje o feed antes de postar.</h1>
+      <p class="lead">Monte a grade, organize capas e acompanhe cada conteúdo da ideia à aprovação. Esta primeira versão salva tudo neste aparelho para validar o produto sem custo.</p>
+    </div>
+    <span class="pill">● Custo de infraestrutura: R$ 0</span>
+  </header>
+
+  <div class="layout">
+    <aside class="card panel" aria-label="Configurar perfil">
+      <h2>Perfil do cliente</h2>
+      <p>Personalize a prévia para qualquer conta. Depois, esses dados virão da conexão oficial com o Instagram.</p>
+      <label class="field">Usuário<input id="usernameInput" placeholder="seuperfil"></label>
+      <label class="field">Nome<input id="nameInput" placeholder="Nome do perfil"></label>
+      <label class="field">Bio<textarea id="bioInput" rows="4" placeholder="Conte em poucas linhas o que esse perfil faz"></textarea></label>
+      <div class="three">
+        <label class="field">Posts<input id="postsInput" type="number" min="0"></label>
+        <label class="field">Seguidores<input id="followersInput" type="number" min="0"></label>
+        <label class="field">Seguindo<input id="followingInput" type="number" min="0"></label>
+      </div>
+      <label class="field">Destaques, separados por vírgula<input id="highlightsInput" placeholder="comece aqui, bastidores, clientes"></label>
+      <div class="actions">
+        <button class="btn" id="avatarButton">Foto de perfil</button>
+        <button class="btn primary" id="saveProfile">Salvar perfil</button>
+      </div>
+      <input id="avatarInput" type="file" accept="image/*" hidden>
+      <div class="actions">
+        <button class="btn" id="exportButton">Exportar</button>
+        <button class="btn" id="importButton">Importar</button>
+        <button class="btn danger" id="resetButton">Recomeçar</button>
+      </div>
+      <input id="importInput" type="file" accept="application/json" hidden>
+      <p class="note">Demo local: nenhum dado sai deste navegador.</p>
+    </aside>
+
+    <section class="card phone" aria-label="Prévia do Instagram">
+      <div class="top"><div class="handle" id="handle">@seuperfil</div><button class="icon-btn" id="quickAdd" aria-label="Novo post">＋</button></div>
+      <section class="profile">
+        <div class="avatar"><span class="avatar-inner" id="avatarInner">S</span></div>
+        <div class="stats">
+          <div><b id="postCount">0</b><span>posts</span></div>
+          <div><b id="followerCount">0</b><span>seguidores</span></div>
+          <div><b id="followingCount">0</b><span>seguindo</span></div>
+        </div>
+      </section>
+      <div class="bio" id="bioView"></div>
+      <div class="highlights" id="highlightsView"></div>
+      <nav class="tabs">
+        <button class="tab active" data-tab="preview"><span>▦</span>Prévia</button>
+        <button class="tab" data-tab="planner"><span>＋</span>Planejar</button>
+        <button class="tab" data-tab="calendar"><span>▤</span>Calendário</button>
+      </nav>
+
+      <section id="previewView"><div class="grid" id="previewGrid"></div></section>
+
+      <section id="plannerView" hidden>
+        <div class="toolbar">
+          <button class="btn primary" id="addImages">Adicionar capas</button>
+          <button class="btn" id="addBlank">Novo post</button>
+        </div>
+        <input id="fileInput" type="file" accept="image/*" multiple hidden>
+        <div class="grid" id="plannerGrid"></div>
+        <section class="editor" id="editor">
+          <h2>Editar conteúdo</h2>
+          <label class="field">Título<input id="titleInput" maxlength="120"></label>
+          <div class="two">
+            <label class="field">Data<input id="dateInput" type="date"></label>
+            <label class="field">Tipo<select id="typeInput"><option>Post</option><option>Carrossel</option><option>Reel</option><option>Story</option></select></label>
+          </div>
+          <div class="field">Status de aprovação<div class="status-options" id="statusOptions"></div></div>
+          <label class="field">Legenda<textarea id="captionInput" rows="4" maxlength="2200" placeholder="Escreva a legenda"></textarea></label>
+          <div class="actions">
+            <button class="btn" id="replaceImage">Trocar capa</button>
+            <button class="btn" id="moveLeft">← Mover</button>
+            <button class="btn" id="moveRight">Mover →</button>
+          </div>
+          <div class="actions">
+            <button class="btn danger" id="deletePost">Excluir</button>
+            <button class="btn" id="closeEditor">Fechar</button>
+          </div>
+        </section>
+      </section>
+
+      <section class="calendar" id="calendarView"></section>
+      <p class="note">Os conteúdos planejados aparecem primeiro na prévia. Marque como Publicado quando entrarem no perfil.</p>
+    </section>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='feed-planner-mvp-v1';
+const STATUSES=['Ideia','Rascunho','Em revisão','Aguardando aprovação','Aprovado','Ajustes solicitados','Agendado','Publicado'];
+const COLORS=['linear-gradient(145deg,#7b4b94,#e85d8a)','linear-gradient(145deg,#315c4d,#91a878)','linear-gradient(145deg,#243b55,#7b4b94)','linear-gradient(145deg,#8a4b38,#d99a6c)','linear-gradient(145deg,#31556c,#7fb3c8)','linear-gradient(145deg,#6b4e71,#d9a7c7)'];
+const demo={
+ profile:{username:'seuperfil',name:'Seu perfil criativo',bio:'conteúdo, bastidores e ideias\nplanejado com calma',posts:128,followers:4820,following:312,highlights:['comece aqui','bastidores','clientes'],avatar:''},
+ posts:[
+  {id:'demo-1',title:'Bastidores do próximo projeto',date:'',status:'Aguardando aprovação',type:'Reel',caption:'',image:'',color:COLORS[0]},
+  {id:'demo-2',title:'Carrossel: processo criativo',date:'',status:'Em revisão',type:'Carrossel',caption:'',image:'',color:COLORS[1]},
+  {id:'demo-3',title:'Foto editorial da semana',date:'',status:'Aprovado',type:'Post',caption:'',image:'',color:COLORS[3]}
+ ]};
+let state=load(), selectedId=null, activeTab='preview';
+const $=id=>document.getElementById(id);
+function clone(v){return JSON.parse(JSON.stringify(v))}
+function load(){try{const raw=localStorage.getItem(KEY);return raw?JSON.parse(raw):clone(demo)}catch{return clone(demo)}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{toast('A imagem é grande demais para salvar neste aparelho.')}}
+function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function slug(s=''){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+function fmt(n){return Number(n||0).toLocaleString('pt-BR')}
+function dateLabel(d){if(!d)return 'sem data';const [y,m,day]=d.split('-');return `${day}/${m}/${y}`}
+function fillProfileForm(){const p=state.profile;$('usernameInput').value=p.username;$('nameInput').value=p.name;$('bioInput').value=p.bio;$('postsInput').value=p.posts;$('followersInput').value=p.followers;$('followingInput').value=p.following;$('highlightsInput').value=(p.highlights||[]).join(', ')}
+function renderProfile(){const p=state.profile;$('handle').textContent='@'+(p.username||'seuperfil');$('postCount').textContent=fmt(p.posts);$('followerCount').textContent=fmt(p.followers);$('followingCount').textContent=fmt(p.following);$('bioView').innerHTML=`<b>${esc(p.name)}</b>${esc(p.bio)}`;$('avatarInner').innerHTML=p.avatar?`<img src="${p.avatar}" alt="Foto de perfil">`:esc((p.name||'S').trim().charAt(0).toUpperCase());$('highlightsView').innerHTML=(p.highlights||[]).map(h=>`<div class="highlight"><i>${esc(h.trim().charAt(0).toUpperCase())}</i>${esc(h)}</div>`).join('')}
+function tile(post,editable=false){return `<button class="tile ${editable&&post.id===selectedId?'selected':''}" data-id="${post.id}" ${editable?'':'data-preview="1"'} style="background:${post.color||COLORS[0]}">${post.image?`<img src="${post.image}" alt="">`:''}<span class="status-badge" data-status="${slug(post.status)}">${esc(post.status)}</span><span class="tile-copy"><strong>${esc(post.title||'Sem título')}</strong><span>${esc(post.type)} · ${dateLabel(post.date)}</span></span></button>`}
+function renderGrids(){const html=state.posts.length?state.posts.map(p=>tile(p)).join(''):'<div class="empty">Nenhum conteúdo ainda.<br>Adicione capas na aba Planejar.</div>';$('previewGrid').innerHTML=html;$('plannerGrid').innerHTML=state.posts.length?state.posts.map(p=>tile(p,true)).join(''):html;document.querySelectorAll('#plannerGrid .tile').forEach(el=>el.onclick=()=>selectPost(el.dataset.id));document.querySelectorAll('#previewGrid .tile').forEach(el=>el.onclick=()=>{switchTab('planner');selectPost(el.dataset.id)})}
+function renderCalendar(){const sorted=[...state.posts].sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));$('calendarView').innerHTML=sorted.length?sorted.map(p=>`<div class="calendar-item"><div><b>${dateLabel(p.date)}</b><span>${esc(p.type)}</span></div><div><b>${esc(p.title||'Sem título')}</b><span>${esc(p.caption||'Sem legenda')}</span></div><span class="calendar-status">${esc(p.status)}</span></div>`).join(''):'<div class="empty">Nenhum conteúdo planejado.</div>'}
+function render(){renderProfile();renderGrids();renderCalendar();renderEditor()}
+function selected(){return state.posts.find(p=>p.id===selectedId)}
+function selectPost(id){selectedId=id;renderGrids();renderEditor();$('editor').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function renderEditor(){const p=selected(),ed=$('editor');if(!p){ed.classList.remove('open');return}ed.classList.add('open');$('titleInput').value=p.title||'';$('dateInput').value=p.date||'';$('typeInput').value=p.type||'Post';$('captionInput').value=p.caption||'';$('statusOptions').innerHTML=STATUSES.map(s=>`<button class="status-option ${s===p.status?'active':''}" data-status="${esc(s)}">${esc(s)}</button>`).join('');document.querySelectorAll('.status-option').forEach(b=>b.onclick=()=>{p.status=b.dataset.status;save();render()})}
+function switchTab(tab){activeTab=tab;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));$('previewView').hidden=tab!=='preview';$('plannerView').hidden=tab!=='planner';$('calendarView').classList.toggle('open',tab==='calendar')}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+function addPost(image=''){const p={id:'post-'+Date.now()+'-'+Math.random().toString(16).slice(2),title:'Novo conteúdo',date:'',status:'Ideia',type:'Post',caption:'',image,color:COLORS[state.posts.length%COLORS.length]};state.posts.unshift(p);selectedId=p.id;save();switchTab('planner');render();return p}
+function readImage(file,max=900){return new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const scale=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);resolve(c.toDataURL('image/jpeg',.82))};img.onerror=reject;img.src=url})}
+$('addBlank').onclick=()=>addPost();$('quickAdd').onclick=()=>addPost();$('addImages').onclick=()=>$('fileInput').click();
+$('fileInput').onchange=async e=>{for(const file of [...e.target.files].reverse())addPost(await readImage(file));e.target.value='';toast('Capas adicionadas ao planejamento.')};
+$('replaceImage').onclick=()=>{const input=document.createElement('input');input.type='file';input.accept='image/*';input.onchange=async()=>{const p=selected();if(p&&input.files[0]){p.image=await readImage(input.files[0]);save();render()}};input.click()};
+for(const [id,key] of [['titleInput','title'],['dateInput','date'],['typeInput','type'],['captionInput','caption']])$(id).addEventListener('input',e=>{const p=selected();if(p){p[key]=e.target.value;save();renderGrids();renderCalendar()}});
+function move(dir){const i=state.posts.findIndex(p=>p.id===selectedId),j=i+dir;if(i<0||j<0||j>=state.posts.length)return;[state.posts[i],state.posts[j]]=[state.posts[j],state.posts[i]];save();render()}
+$('moveLeft').onclick=()=>move(-1);$('moveRight').onclick=()=>move(1);
+$('deletePost').onclick=()=>{state.posts=state.posts.filter(p=>p.id!==selectedId);selectedId=null;save();render();toast('Conteúdo excluído.')};
+$('closeEditor').onclick=()=>{selectedId=null;render()};
+$('saveProfile').onclick=()=>{state.profile={...state.profile,username:$('usernameInput').value.trim().replace(/^@/,''),name:$('nameInput').value.trim(),bio:$('bioInput').value,posts:Number($('postsInput').value||0),followers:Number($('followersInput').value||0),following:Number($('followingInput').value||0),highlights:$('highlightsInput').value.split(',').map(s=>s.trim()).filter(Boolean)};save();render();toast('Perfil atualizado.')};
+$('avatarButton').onclick=()=>$('avatarInput').click();$('avatarInput').onchange=async e=>{if(e.target.files[0]){state.profile.avatar=await readImage(e.target.files[0],420);save();render()}};
+$('exportButton').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='planejador-feed.json';a.click();URL.revokeObjectURL(a.href)};
+$('importButton').onclick=()=>$('importInput').click();$('importInput').onchange=async e=>{try{state=JSON.parse(await e.target.files[0].text());selectedId=null;save();fillProfileForm();render();toast('Planejamento importado.')}catch{toast('Não consegui importar esse arquivo.')}};
+$('resetButton').onclick=()=>{if(confirm('Recomeçar a demo e apagar o planejamento salvo neste aparelho?')){state=clone(demo);selectedId=null;save();fillProfileForm();render()}};
+fillProfileForm();render();
+</script>
+</body>
+</html>
